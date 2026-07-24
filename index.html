@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WireFlow AI | Interactive Storyboard & UX Wireframe Generator</title>
+    <meta name="description" content="Generate interactive 5-step user journey storyboards and high-fidelity UX wireframe mockups dynamically using the Gemini API. Custom edits and drag-and-drop reordering.">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons for premium modern iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2pdf.js for professional high-fidelity PDF presentations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- Header -->
+        <header class="app-header" aria-label="Global navigation bar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="layers"></i>
+                </div>
+                <h1 class="logo-text">WireFlow AI</h1>
+            </div>
+            
+            <div class="header-actions">
+                <div class="select-wrapper" style="position: relative;">
+                    <select id="model-select" class="btn btn-secondary btn-sm" style="padding-right: 30px;" aria-label="Select Gemini model version">
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Detailed)</option>
+                    </select>
+                </div>
+                <button id="btn-export" class="btn btn-secondary btn-sm" disabled aria-label="Export storyboard flow to PDF">
+                    <i data-lucide="download"></i> Export PDF
+                </button>
+                <button id="btn-settings" class="btn btn-secondary btn-sm" aria-label="Configure Gemini API Settings">
+                    <i data-lucide="settings"></i> API Key
+                </button>
+            </div>
+        </header>
+
+        <!-- Top Horizontal Filmstrip Stepper / Storyboard Journey Flow -->
+        <nav id="sidebar-steps-section" class="horizontal-timeline" aria-label="User journey timeline stepper" style="display: none;">
+            <div class="timeline-title-row">
+                <i data-lucide="git-commit" style="width: 14px; height: 14px;"></i>
+                <span>User Storyboard Journey Steps</span>
+            </div>
+            <div id="sidebar-step-list" class="timeline-stepper">
+                <!-- Dynamically populated list of horizontal step cards -->
+            </div>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="app-main" aria-label="Storyboard canvas workspace">
+            
+            <div class="workspace-wrapper">
+                
+                <!-- Left Column: Primary Content Canvas -->
+                <section class="canvas-area" aria-label="Active storyboard viewport">
+                    
+                    <!-- View Mode Switcher & Project Titles -->
+                    <div id="workspace-controls-row" style="display: none; justify-content: space-between; align-items: center; border-bottom: 1px solid hsla(var(--border-color), 0.5); padding-bottom: 16px; margin-bottom: 20px;">
+                        <div>
+                            <h2 id="storyboard-project-title" style="font-size: 24px; font-weight: 700; margin-bottom: 4px;">My Storyboard</h2>
+                            <p id="storyboard-project-subtitle" style="color: hsl(var(--text-secondary)); font-size: 13px;">User journey design workspace</p>
+                        </div>
+                        <div class="view-tabs">
+                            <div class="view-tab active" data-tab="focus">Focus Workspace</div>
+                            <div class="view-tab" data-tab="flow">Storyboard Flow</div>
+                        </div>
+                    </div>
+
+                    <!-- Screen 1: Empty / Landing State -->
+                    <div id="empty-workspace" class="workspace-panel active" style="flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 20px; padding: 40px;">
+                        <div style="width: 80px; height: 80px; background: hsla(var(--primary-glow)); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid hsla(var(--primary), 0.3); box-shadow: var(--shadow-glow); color: hsl(var(--primary)); margin-bottom: 10px;">
+                            <i data-lucide="sparkle" style="width: 40px; height: 40px;"></i>
+                        </div>
+                        <h2 style="font-size: 28px; font-weight: 700;">Visualize Your Ideas Instantly</h2>
+                        <p style="color: hsl(var(--text-secondary)); max-width: 500px; font-size: 15px;">
+                            Enter a product concept or app idea in the right-side control panel, choose a model, and click generate. Our engine will map out a 5-step user journey and render interactive visual wireframes dynamically.
+                        </p>
+                        <div style="background-color: hsla(var(--bg-surface), 0.5); border: 1px solid hsl(var(--border-color)); border-radius: var(--radius-lg); padding: 20px; max-width: 600px; text-align: left; margin-top: 10px;">
+                            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 10px; color: hsl(var(--secondary)); text-transform: uppercase; letter-spacing: 0.5px;">Quick Guide</h4>
+                            <ul style="padding-left: 20px; color: hsl(var(--text-secondary)); font-size: 13px; display: flex; flex-direction: column; gap: 8px;">
+                                <li><strong>Step 1:</strong> Configure your Gemini API Key in the settings or bottom-right bento block.</li>
+                                <li><strong>Step 2:</strong> Input a prompt explaining your project concept in the prompt studio.</li>
+                                <li><strong>Step 3:</strong> Explore generated wireframes, edit copy inline by clicking elements, and drag-and-drop sections to reorder.</li>
+                                <li><strong>Step 4:</strong> Toggle the "Storyboard Flow" tab to inspect the overall bird's-eye user flow.</li>
+                                <li><strong>Step 5:</strong> Export your completed storyboard as a presentation-ready multi-page PDF document.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Screen 2: Single Step Focus View Panel -->
+                    <div id="focus-workspace" class="workspace-panel">
+                        <div class="single-step-layout">
+                            
+                            <!-- Left: Interactive Mockup Device Frame (Large workspace center stage) -->
+                            <div class="device-frame-container">
+                                <div class="device-selectors">
+                                    <button class="device-btn active" data-device="desktop"><i data-lucide="monitor" style="width: 14px; height: 14px; display: inline; vertical-align: middle; margin-right: 4px;"></i> Desktop</button>
+                                    <button class="device-btn" data-device="tablet"><i data-lucide="tablet" style="width: 14px; height: 14px; display: inline; vertical-align: middle; margin-right: 4px;"></i> Tablet</button>
+                                    <button class="device-btn" data-device="mobile"><i data-lucide="smartphone" style="width: 14px; height: 14px; display: inline; vertical-align: middle; margin-right: 4px;"></i> Mobile</button>
+                                </div>
+                                
+                                <div class="device-mockup" id="current-device-mockup">
+                                    <div class="device-bar">
+                                        <div style="display: flex; gap: 6px;">
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                        </div>
+                                        <div class="device-url-bar" id="device-url-bar">https://app.wireflow.ai/landing</div>
+                                    </div>
+                                    <div class="device-content" id="wireframe-render-target">
+                                        <!-- Interactive UI rendered here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Step-specific Properties Bento Cards -->
+                            <div class="step-inspector-bento">
+                                
+                                <!-- Step Details Notes Bento -->
+                                <div class="step-details-card bento-card">
+                                    <div class="badge" id="details-step-badge">Step 1</div>
+                                    <h2 class="step-title" id="details-step-title" contenteditable="true" style="margin-top: 8px;">User Landing</h2>
+                                    
+                                    <div class="step-description" style="margin-top: 12px;">
+                                        <h4 class="bento-subtitle">Screen Description</h4>
+                                        <p id="details-step-desc" contenteditable="true" class="editable-p">Details about the user experience on landing.</p>
+                                    </div>
+                                    
+                                    <div class="user-flow-box" style="margin-top: 14px;">
+                                        <h4 class="bento-subtitle" style="color: hsl(var(--primary)); margin-bottom: 4px;">User Directions</h4>
+                                        <p id="details-step-flow" contenteditable="true" class="editable-p">Directions on where the user clicks next.</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Step Modules Manager Bento -->
+                                <div class="step-modules-card bento-card" style="margin-top: 16px;">
+                                    <h3 class="bento-title"><i data-lucide="layers" style="vertical-align: middle; margin-right: 6px;"></i> Layout Modules</h3>
+                                    <p style="font-size: 11px; color: hsl(var(--text-muted)); margin-bottom: 12px;">
+                                        Hover over mockup segments to rearrange or delete. Use controls below to add.
+                                    </p>
+                                    <!-- List of components with drag handles -->
+                                    <div id="details-layout-list" style="display: flex; flex-direction: column; gap: 8px;">
+                                        <!-- Dynamically populated list of segments -->
+                                    </div>
+                                </div>
+                                
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Screen 3: Side-by-Side Flow Panel -->
+                    <div id="flow-workspace" class="workspace-panel">
+                        <div class="storyboard-flow-canvas" id="flow-canvas-target">
+                            <!-- 5 miniature frames side-by-side, linked with connecting details -->
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Right Column: Persistent AI Control & API Properties Inspector -->
+                <aside class="app-inspector" aria-label="AI generation control panel">
+                    
+                    <!-- Bento Card 1: AI Prompt Studio -->
+                    <div class="bento-card" style="margin-bottom: 20px;">
+                        <h3 class="bento-title"><i data-lucide="sparkles" style="vertical-align: middle; margin-right: 6px; color: hsl(var(--primary));"></i> AI Prompt Studio</h3>
+                        <p style="font-size: 11px; color: hsl(var(--text-muted)); margin-bottom: 12px;">
+                            Input your app concept to generate a 5-step user journey flow.
+                        </p>
+                        <div class="prompt-container" style="padding: 0; background: none; border: none; box-shadow: none; backdrop-filter: none;">
+                            <div class="prompt-input-wrapper" style="padding: 10px 12px; margin-bottom: 12px; min-height: 100px;">
+                                <textarea id="prompt-input" placeholder="Describe your product idea... e.g., A mobile app for ordering custom eco-friendly plants with real-time care instructions." style="width: 100%; height: 90px; resize: none; font-size: 13px; line-height: 1.4; color: hsl(var(--text-primary)); background: transparent; border: none; outline: none;"></textarea>
+                            </div>
+                            <button id="btn-generate" class="btn btn-primary" style="width: 100%;">
+                                <i data-lucide="sparkles"></i> Generate Storyboard
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 2: Example Library -->
+                    <div class="bento-card" style="margin-bottom: 20px;">
+                        <h3 class="bento-title"><i data-lucide="folder-heart" style="vertical-align: middle; margin-right: 6px;"></i> Pre-made Examples</h3>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <button class="btn btn-secondary btn-sm example-prompt-btn" style="justify-content: flex-start; text-align: left; font-size: 12px; padding: 10px 12px;" data-prompt="A web dashboard for local bakeries to manage bread preorders, subscription boxes, and delivery schedules.">
+                                <i data-lucide="cookie" style="width: 14px; height: 14px; flex-shrink: 0; margin-right: 8px; color: hsl(var(--secondary));"></i> Bakery Order Dashboard
+                            </button>
+                            <button class="btn btn-secondary btn-sm example-prompt-btn" style="justify-content: flex-start; text-align: left; font-size: 12px; padding: 10px 12px;" data-prompt="A mobile application that helps travelers swap local currencies directly, including ratings, transaction mapping, and escrow release.">
+                                <i data-lucide="wallet" style="width: 14px; height: 14px; flex-shrink: 0; margin-right: 8px; color: hsl(var(--secondary));"></i> Peer Currency Exchange App
+                            </button>
+                            <button class="btn btn-secondary btn-sm example-prompt-btn" style="justify-content: flex-start; text-align: left; font-size: 12px; padding: 10px 12px;" data-prompt="A fitness tracking app featuring community check-ins, progress graphs, personal trainer live audio feeds, and workout plans.">
+                                <i data-lucide="dumbbell" style="width: 14px; height: 14px; flex-shrink: 0; margin-right: 8px; color: hsl(var(--secondary));"></i> Social Workout Tracker
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 3: API Connection Details -->
+                    <div class="bento-card">
+                        <h3 class="bento-title"><i data-lucide="key" style="vertical-align: middle; margin-right: 6px;"></i> Credentials</h3>
+                        <div id="api-status-widget" class="key-setup" style="margin-top: 8px;">
+                            <p id="api-status-text">⚠️ API Key missing. Please set it to enable AI generation.</p>
+                            <button id="btn-setup-now" class="btn btn-primary btn-sm" style="margin-top: 4px;">Configure Key</button>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content">
+            <h3 class="modal-title"><i data-lucide="key" style="vertical-align: middle; margin-right: 6px;"></i> Gemini API Settings</h3>
+            <p style="font-size: 13px; color: hsl(var(--text-secondary));">
+                Your API key is stored locally in your browser's <code>localStorage</code> and never sent to any server other than the Google Gemini API.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 12px; font-weight: 600; color: hsl(var(--text-secondary));">Gemini API Key</label>
+                <div class="prompt-input-wrapper" style="padding: 10px 12px;">
+                    <i data-lucide="lock" style="width: 18px; height: 18px; margin-right: 10px;"></i>
+                    <input type="password" id="modal-api-key" placeholder="AIzaSy..." style="flex: 1; background: none; border: none; outline: none; font-size: 14px;">
+                </div>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" style="font-size: 11px; color: hsl(var(--secondary)); text-decoration: none; align-self: flex-end;">
+                    Get an API key from Google AI Studio <i data-lucide="external-link" style="width: 10px; height: 10px; display: inline-block;"></i>
+                </a>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btn-modal-cancel" class="btn btn-secondary btn-sm">Cancel</button>
+                <button id="btn-modal-save" class="btn btn-primary btn-sm">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen Overlay -->
+    <div class="loading-overlay" id="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loading-title">Analyzing Concept...</div>
+        <div class="loading-subtext" id="loading-subtitle">Formulating your product user journey flows and mapping details. This may take up to 20 seconds.</div>
+    </div>
+
+    <!-- Floating toast for alerts/feedback -->
+    <div class="toast" id="toast-notification">
+        <i data-lucide="info" id="toast-icon"></i>
+        <span id="toast-message">Key saved successfully!</span>
+    </div>
+
+    <!-- Print Template Workspace (Invisible on Dashboard) -->
+    <div id="pdf-export-container">
+        <!-- Rendered dynamically as landscape A4 pages before printing -->
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
