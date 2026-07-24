@@ -315,30 +315,31 @@ main.app-main {
 
 /* Bento Design Widgets */
 .bento-card {
-    background-color: hsla(var(--bg-surface), 0.55);
-    border: 1px solid hsla(var(--border-color), 0.6);
+    background: linear-gradient(135deg, hsla(var(--bg-surface), 0.75), hsla(var(--bg-surface-elevated), 0.45));
+    border: 1px solid rgba(38, 165, 230, 0.15);
     border-radius: var(--radius-lg);
     padding: 20px;
-    box-shadow: var(--shadow-md);
-    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-md), 0 4px 20px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(16px);
     transition: var(--transition-smooth);
 }
 
 .bento-card:hover {
-    border-color: hsla(var(--border-color-glow), 0.25);
-    box-shadow: var(--shadow-md), 0 0 15px hsla(var(--primary), 0.05);
+    border-color: rgba(38, 165, 230, 0.35);
+    box-shadow: var(--shadow-md), 0 0 20px hsla(var(--primary), 0.1);
+    transform: translateY(-2px);
 }
 
 .bento-title {
     font-size: 13px;
     font-weight: 700;
-    color: hsl(var(--text-primary));
+    color: hsl(var(--primary)); /* Tech Steel Blue Accent for Titles */
     display: flex;
     align-items: center;
     gap: 8px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
 }
 
 .bento-subtitle {
@@ -642,16 +643,17 @@ main.app-main {
 
 .wf-section {
     position: relative;
-    border: 1px dashed rgba(255, 255, 255, 0.12);
-    background-color: rgba(255, 255, 255, 0.015);
+    border: 1px dashed rgba(38, 165, 230, 0.28); /* Blueprint Blue Dashed Borders */
+    background-color: rgba(38, 165, 230, 0.015);
     border-radius: var(--radius-sm);
     padding: 14px;
     transition: var(--transition-fast);
 }
 
 .wf-section:hover {
-    border-color: hsla(var(--primary), 0.5);
-    background-color: rgba(255, 255, 255, 0.03);
+    border-color: hsla(var(--primary), 0.85); /* Electric Highlight Glow */
+    background-color: rgba(38, 165, 230, 0.05);
+    box-shadow: 0 0 12px rgba(38, 165, 230, 0.12);
 }
 
 .wf-controls {
